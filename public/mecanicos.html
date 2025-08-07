@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Mecánicos - Sistema de Tickets</title>
+    <style>
+        /* Estilos generales */
+        :root {
+            --color-primary: #2563eb;
+            --color-primary-dark: #1d4ed8;
+            --color-secondary: #0891b2;
+            --color-danger: #dc2626;
+            --color-danger-dark: #b91c1c;
+            --color-light: #f8fafc;
+            --color-dark: #0f172a;
+            --color-gray: #64748b;
+            --color-gray-light: #e2e8f0;
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+        }
+
+        h2 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        main {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        section {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+        }
+
+        button {
+            padding: 8px 16px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        /* Tabla */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        thead {
+            background-color: #f9f9f9;
+        }
+
+        th {
+            font-weight: bold;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1rem;
+            background-color: #34495e;
+            color: #ecf0f1;
+            font-size: 0.9rem;
+        }
+
+        /* Estilos para estados de tickets */
+        .estado-pendiente {
+            background-color: #fff3e0;
+        }
+
+        .estado-en-curso {
+            background-color: #e3f2fd;
+        }
+
+        .estado-completado {
+            background-color: #e8f5e9;
+        }
+
+        /* Estilo para el selector de estado */
+        .estado-select {
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        /* Botones de acción */
+        .btn-accion {
+            padding: 4px 8px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #f0f0f0;
+            transition: background-color 0.2s;
+        }
+
+        .btn-accion:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* Notificaciones */
+        .notificacion {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            animation: aparecer 0.3s ease-out;
+            z-index: 1000;
+        }
+
+        .notificacion.exito {
+            background-color: #4CAF50;
+        }
+
+        .notificacion.error {
+            background-color: #F44336;
+        }
+
+        .notificacion.ocultar {
+            animation: desaparecer 0.5s ease-out forwards;
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes desaparecer {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(20px); }
+        }
+
+        /* Estilos responsivos */
+        @media (max-width: 768px) {
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            td, th {
+                padding: 8px 5px;
+            }
+            
+            .btn-accion {
+                padding: 3px 6px;
+                font-size: 12px;
+            }
+        }
+        /* Fixed Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--color-primary);
+            color: rgb(255, 255, 255);
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .navbar-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .navbar-links a:hover {
+            background-color: var(--color-primary-dark);
+        }
+
+        .navbar-logout {
+            background-color: var(--color-danger);
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .navbar-logout:hover {
+            background-color: var(--color-danger-dark);
+        }
+
+
+        /* Estilos generales del modal */
+.modal-contenido {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    max-width: 800px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    position: relative;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Para modales grandes */
+.modal-grande {
+    max-width: 900px;
+}
+
+/* Botón de cerrar */
+.cerrar-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 24px;
+    cursor: pointer;
+    color: #888;
+    transition: color 0.3s ease;
+}
+
+.cerrar-modal:hover {
+    color: #333;
+}
+
+/* Encabezado */
+h2 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #222;
+}
+
+/* Contenido en formato de grid */
+.detalles-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Secciones de detalles */
+.detalle-seccion {
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.detalle-seccion h3 {
+    font-size: 18px;
+    color: #444;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 5px;
+}
+
+.detalle-seccion p {
+    font-size: 14px;
+    color: #555;
+    margin: 5px 0;
+}
+
+/* Descripción del ticket */
+.descripcion-ticket {
+    background: #fff;
+    padding: 10px;
+    border-left: 4px solid #007bff;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #333;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Lista de comentarios */
+.comentarios-lista {
+    margin-top: 10px;
+}
+
+.comentario {
+    background: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    margin-bottom: 10px;
+}
+
+.comentario-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #777;
+    margin-bottom: 5px;
+}
+
+.comentario-autor {
+    font-weight: bold;
+    color: #007bff;
+}
+
+.comentario-texto {
+    font-size: 14px;
+    color: #333;
+}
+
+/* Estilo cuando no hay comentarios */
+.sin-comentarios {
+    font-style: italic;
+    color: #999;
+}
+
+/* Área para agregar comentarios */
+.agregar-comentario-seccion {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.agregar-comentario-seccion textarea {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    resize: none;
+}
+
+.btn-primario {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s ease;
+}
+
+.btn-primario:hover {
+    background: #0056b3;
+}
+
+/* Animación de aparición */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsividad */
+@media (max-width: 768px) {
+    .detalles-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .agregar-comentario-seccion {
+        flex-direction: column;
+    }
+
+    .btn-primario {
+        width: 100%;
+    }
+}
+/* Contenedor del modal */
+.modal-contenedor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5); /* Fondo semitransparente */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Estilos del modal */
+.modal-contenido {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    max-width: 800px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    position: relative;
+    animation: scaleIn 0.3s ease-in-out;
+}
+
+/* Para modales grandes */
+.modal-grande {
+    max-width: 900px;
+}
+
+/* Botón de cerrar */
+.cerrar-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 24px;
+    cursor: pointer;
+    color: #888;
+    transition: color 0.3s ease;
+}
+
+.cerrar-modal:hover {
+    color: #333;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.9);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+
+
+    </style>
+
+    
+      
+</head>
+<body>
+
+      
+    <nav class="navbar">
+        <div class="navbar-brand">YoVoy Mantenimientos</div>
+        <div class="navbar-menu">
+            <div class="navbar-links">
+                <a href="dashboard.html">Inicio</a>
+                <a href="index.html">Usuarios</a>
+                <a href="tickets.html">Tickets</a>
+                <a href="mecanicos.html">Mecánicos</a>
+            </div>
+            <button class="navbar-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </nav>
+<br>
+<br>
+    <main>
+        <section class="tickets-section">
+            <h2>Tickets Asignados</h2>
+            
+            <div class="controls">
+                <div class="search-container">
+                    <input type="text" id="busquedaTickets" placeholder="Buscar ticket..." onkeyup="buscarTicket()">
+                    <button onclick="buscarTicket()">🔍</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Titulo</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaMecanicos">
+                        <!-- Aquí se cargarán los tickets dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="./js/script.js"></script>
+</body>
+</html>

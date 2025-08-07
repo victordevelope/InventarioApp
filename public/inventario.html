@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        :root {
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        body {
+            padding-top: 80px;
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: var(--color-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+          .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--color-primary);
+            color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .navbar-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .navbar-links a:hover {
+            background-color: var(--color-primary-dark);
+        }
+
+        .navbar-logout {
+            background-color: var(--color-danger);
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .navbar-logout:hover {
+            background-color: var(--color-danger-dark);
+        }
+
+        /* Menú hamburguesa para móviles */
+        .navbar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .search-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+
+        .search-container input,
+        .search-container select {
+            padding: 0.75rem;
+            border: 1px solid var(--color-gray-light);
+            border-radius: var(--border-radius);
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .search-container input:focus,
+        .search-container select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-primario {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primario:hover {
+            background-color: var(--color-primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--color-gray-light);
+        }
+
+        th {
+            background-color: var(--color-primary);
+            color: white;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background-color: var(--color-gray-light);
+        }
+
+        .acciones {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .btn-accion {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.875rem;
+        }
+
+        .btn-editar {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-eliminar {
+            background-color: var(--color-danger);
+            color: white;
+        }
+
+        .btn-accion:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease-out;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .modal-contenido {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease-out;
+            margin: 2rem auto;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--color-gray-dark);
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        #productoForm input,
+        #productoForm textarea,
+        #productoForm select,
+        #movimientoForm input,
+        #movimientoForm textarea,
+        #movimientoForm select {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--color-gray-light);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background-color: #fff;
+            width: 100%;
+        }
+
+        #productoForm input:focus,
+        #productoForm textarea:focus,
+        #productoForm select:focus,
+        #movimientoForm input:focus,
+        #movimientoForm textarea:focus,
+        #movimientoForm select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+            transform: translateY(-1px);
+        }
+
+        #productoForm textarea,
+        #movimientoForm textarea {
+            resize: vertical;
+            min-height: 100px;
+            line-height: 1.5;
+        }
+
+        .modal-contenido h3 {
+            color: var(--color-primary);
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 1rem 0;
+            border-bottom: 2px solid var(--color-gray-light);
+        }
+
+        .cerrar-modal {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--color-gray-light);
+            color: var(--color-gray-dark);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            z-index: 1;
+        }
+
+        .cerrar-modal:hover {
+            background: var(--color-danger);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .btn-primario {
+            background: var(--color-primary);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+            margin-top: 2rem;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primario:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+         @media (max-width: 768px) {
+            .navbar-container {
+                padding: 0 1rem;
+            }
+            
+            .navbar-links {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background-color: var(--color-primary);
+                flex-direction: column;
+                align-items: center;
+                padding: 1rem 0;
+                gap: 0;
+                box-shadow: var(--shadow-lg);
+                transform: translateY(-100%);
+                opacity: 0;
+                transition: all 0.3s ease;
+                z-index: 999;
+            }
+            
+            .navbar-links.active {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            
+            .navbar-links a {
+                width: 100%;
+                text-align: center;
+                padding: 1rem;
+                border-radius: 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .navbar-toggle {
+                display: block;
+            }
+            
+            .navbar-logout {
+                margin-left: auto;
+                margin-right: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar-logout span {
+                display: none;
+            }
+            
+            .navbar-logout::before {
+                content: "Salir";
+            }
+        }
+    </style>
+</head>
+<body>
+     <nav class="navbar">
+        <div class="navbar-brand"><span id="welcomeMessage"></span></div>
+        <div class="navbar-menu">
+            <div class="navbar-links">
+                <!-- <a href="dashboard.html">Inicio</a> -->
+                <a href="index.html">Usuarios</a> 
+                <a href="inventario.html" id="inventarioLink" style="display: none;">Inventario</a>
+                <!-- <a href="tickets.html">Tickets</a>
+                <a href="mecanicos.html">Mecánicos</a> -->
+            </div>
+            <button class="navbar-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="search-container">
+            <input type="text" id="busqueda" placeholder="Buscar producto..." class="form-control">
+            <select id="filtroCategoria" class="form-control">
+                <option value="">Todas las categorías</option>
+            </select>
+            <button onclick="mostrarFormulario()" class="btn-primario">Nuevo Producto</button>
+        </div>
+
+        <div class="table-container">
+            <table id="tablaProductos">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Categoría</th>
+                        <th>Ubicación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="formularioProducto" class="modal">
+        <div class="modal-contenido">
+            <span class="cerrar-modal" onclick="cerrarFormulario()">&times;</span>
+            <h3>Nuevo Producto</h3>
+            <form id="productoForm" onsubmit="guardarProducto(event)">
+                <div class="form-group">
+                    <label for="codigo">Código del Producto</label>
+                    <input type="text" id="codigo" required>
+                </div>
+                <div class="form-group">
+                    <label for="nombre">Nombre del Producto</label>
+                    <input type="text" id="nombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="descripcion">Descripción del Producto</label>
+                    <textarea id="descripcion"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="cantidad">Cantidad en Stock</label>
+                    <input type="number" id="cantidad" required>
+                </div>
+                <div class="form-group">
+                    <label for="precio_unitario">Precio Unitario ($)</label>
+                    <input type="number" id="precio_unitario" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="stock_minimo">Stock Mínimo</label>
+                    <input type="number" id="stock_minimo" required>
+                </div>
+                <div class="form-group">
+                    <label for="categoria">Categoría</label>
+                    <input type="text" id="categoria">
+                </div>
+                <div class="form-group">
+                    <label for="ubicacion">Ubicación</label>
+                    <input type="text" id="ubicacion">
+                </div>
+                <button type="submit" class="btn-primario">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalMovimiento" class="modal">
+        <div class="modal-contenido">
+            <span class="cerrar-modal" onclick="cerrarModalMovimiento()">&times;</span>
+            <h3>Registrar Movimiento</h3>
+            <form id="movimientoForm" onsubmit="guardarMovimiento(event)">
+                <input type="hidden" id="producto_id">
+                <div class="form-group">
+                    <label for="tipo_movimiento">Tipo de Movimiento</label>
+                    <select id="tipo_movimiento" required>
+                        <option value="entrada">Entrada</option>
+                        <option value="salida">Salida</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cantidad_movimiento">Cantidad</label>
+                    <input type="number" id="cantidad_movimiento" required>
+                </div>
+                <div class="form-group">
+                    <label for="descripcion_movimiento">Descripción del Movimiento</label>
+                    <textarea id="descripcion_movimiento"></textarea>
+                </div>
+                <button type="submit" class="btn-primario">Guardar Movimiento</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/inventario.js"></script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modulo de Usuarios</title>
+    
+    <style>
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+          }
+          
+          .modal-contenido {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            width: 80%;
+            max-width: 500px;
+            animation: slideIn 0.3s;
+          }
+          
+          .modal-grande {
+            max-width: 800px;
+            width: 90%;
+          }
+          
+          .cerrar-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+          }
+          
+          .cerrar-modal:hover {
+            color: #555;
+          }
+          
+          /* Formularios en modales */
+          .form-group {
+            margin-bottom: 15px;
+          }
+          
+          .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+          }
+          
+          .form-control {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+          }
+          
+          /* Estilos para botones en la tabla */
+          .btn-accion {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+          }
+          
+          .btn-accion:hover {
+            background-color: #3a80d2;
+          }
+          
+          /* Estilos específicos para cada tipo de botón */
+          .btn-accion[onclick*="cambiarPassword"] {
+            background-color: #5c6bc0;
+          }
+          
+          .btn-accion[onclick*="cambiarPassword"]:hover {
+            background-color: #3f51b5;
+          }
+          
+          .btn-accion[onclick*="cambiarRol"] {
+            background-color: #7986cb;
+          }
+          
+          .btn-accion[onclick*="cambiarRol"]:hover {
+            background-color: #5c6bc0;
+          }
+          
+          .btn-accion[onclick*="eliminarUsuario"] {
+            background-color: #ef5350;
+          }
+          
+          .btn-accion[onclick*="eliminarUsuario"]:hover {
+            background-color: #e53935;
+          }
+          
+          /* Estilos para el contenedor de contraseña */
+          .password-container {
+            position: relative;
+          }
+          
+          .eye-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            color: #6b7280;
+          }
+          
+          /* Animaciones */
+          @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+          }
+          
+          @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+          }
+          
+          /* Notificaciones mejoradas */
+          .notificacion {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1100;
+            transform: translateX(0);
+            transition: transform 0.3s, opacity 0.3s;
+            opacity: 1;
+          }
+          
+          .notificacion.exito {
+            background-color: #4caf50;
+          }
+          
+          .notificacion.error {
+            background-color: #f44336;
+          }
+          
+          .notificacion.ocultar {
+            transform: translateX(100%);
+            opacity: 0;
+          }
+        /* Variables de colores */
+        :root {
+            --color-primary: #2563eb;
+            --color-primary-dark: #1d4ed8;
+            --color-secondary: #0891b2;
+            --color-danger: #dc2626;
+            --color-danger-dark: #b91c1c;
+            --color-light: #f8fafc;
+            --color-dark: #0f172a;
+            --color-gray: #64748b;
+            --color-gray-light: #e2e8f0;
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: var(--color-light);
+            color: var(--color-dark);
+            line-height: 1.6;
+            padding-top: 80px; /* Compensate for fixed navbar */
+        }
+
+        /* Fixed Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--color-primary);
+            color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .navbar-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .navbar-links a:hover {
+            background-color: var(--color-primary-dark);
+        }
+
+        .navbar-logout {
+            background-color: var(--color-danger);
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .navbar-logout:hover {
+            background-color: var(--color-danger-dark);
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+            color: var(--color-gray);
+            font-size: 0.9rem;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--color-dark);
+        }
+
+        .create-user-btn {
+            display: block;
+            width: 200px;
+            margin: 0 auto 30px;
+            background-color: var(--color-primary);
+            color: white;
+            padding: 12px 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .create-user-btn:hover {
+            background-color: var(--color-primary-dark);
+        }
+
+        #formularioUsuario {
+            display: none;
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin: 0 auto 30px;
+            max-width: 500px;
+        }
+
+        #formularioUsuario input,
+        #formularioUsuario select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid var(--color-gray-light);
+            border-radius: var(--border-radius);
+        }
+
+        #busqueda {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 30px;
+            padding: 12px;
+            border: 1px solid var(--color-gray-light);
+            border-radius: var(--border-radius);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--color-gray-light);
+        }
+
+        th {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--color-gray-light);
+        }
+
+        .btn-eliminar {
+            background-color: var(--color-danger);
+            color: white;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-eliminar:hover {
+            background-color: var(--color-danger-dark);
+        }
+        #formularioUsuario button {
+          width: 100%;
+          padding: 12px;
+          background-color: var(--color-primary);
+          color: white;
+          border: none;
+          border-radius: var(--border-radius);
+          font-size: 1rem;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          margin-top: 20px;
+          position: relative;
+          overflow: hidden;
+      }
+
+      #formularioUsuario button:hover {
+          background-color: var(--color-primary-dark);
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+      }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 15px 10px;
+            }
+
+            .navbar-brand {
+                width: 100%;
+                text-align: center;
+                margin-bottom: 15px;
+            }
+
+            .navbar-menu {
+                width: 100%;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .navbar-links {
+                flex-direction: column;
+                align-items: center;
+                width: 100%;
+            }
+
+            .navbar-links a,
+            .navbar-logout {
+                width: 100%;
+                text-align: center;
+                margin-bottom: 10px;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+
+        /* Estilos para el aviso de privacidad */
+.privacy-notice {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: var(--color-primary);
+    color: white;
+    padding: 15px;
+    text-align: center;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.privacy-notice a {
+    color: white;
+    text-decoration: underline;
+}
+
+.privacy-notice button {
+    background-color: white;
+    color: var(--color-primary);
+    border: none;
+    padding: 8px 15px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    width: auto;
+}
+
+.privacy-modal {
+    display: none;
+    position: fixed;
+    z-index: 1001;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.privacy-modal-content {
+    background-color: white;
+    margin: 10% auto;
+    padding: 20px;
+    border-radius: var(--border-radius);
+    width: 80%;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+    </style>
+</head>
+<body>
+
+  <div id="privacyNotice" class="privacy-notice">
+    <span>Este sitio utiliza cookies y recopila datos personales. Al continuar navegando aceptas nuestra</span>
+    <a href="#" onclick="mostrarPoliticaPrivacidad()">Política de Privacidad</a>
+    <button onclick="aceptarPrivacidad()">Aceptar</button>
+</div>
+
+<div id="privacyModal" class="privacy-modal">
+    <div class="privacy-modal-content">
+        <h2>Política de Privacidad</h2>
+        <p>En cumplimiento con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, InventarioApp informa:</p>
+        
+        <h3>1. Datos que recopilamos</h3>
+        <p>- Nombre completo<br>
+        - Correo electrónico<br>
+        - Información de acceso y uso del sistema</p>
+
+        <h3>2. Finalidad del tratamiento de datos</h3>
+        <p>Sus datos personales serán utilizados para:<br>
+        - Gestión de usuarios en el sistema<br>
+        - Comunicación relacionada con el servicio<br>
+        - Mejora de nuestros servicios</p>
+
+        <h3>3. Protección de datos</h3>
+        <p>Implementamos medidas de seguridad técnicas y organizativas para proteger sus datos personales.</p>
+
+        <h3>4. Sus derechos ARCO</h3>
+        <p>Usted tiene derecho a Acceder, Rectificar, Cancelar u Oponerse al tratamiento de sus datos personales.</p>
+
+        <button class="btn-accion" onclick="cerrarPoliticaPrivacidad()">Cerrar</button>
+    </div>
+</div>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand"><span id="welcomeMessage"></span></div>
+        <div class="navbar-menu">
+            <div class="navbar-links">
+                <!-- <a href="dashboard.html">Inicio</a> -->
+                <a href="index.html">Usuarios</a> 
+                <a href="inventario.html" id="inventarioLink" style="display: none;">Inventario</a>
+                <!-- <a href="tickets.html">Tickets</a>
+                <a href="mecanicos.html">Mecánicos</a> -->
+            </div>
+            <button class="navbar-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <span>Inicio</span> / <span>Administración de Usuarios</span>
+        </div>
+
+        <h2 class="page-title">Modulo de Usuarios</h2>
+        
+        <button class="create-user-btn" onclick="mostrarFormulario()">Crear Usuario</button>
+
+        <!-- Formulario para crear usuarios -->
+        <div id="formularioUsuario">
+            <input type="text" id="nombre" placeholder="Nombre">
+            <input type="email" id="correo" placeholder="Correo">
+            <input type="password" id="password" placeholder="Contraseña">
+            <select id="rol">
+                <option value="supervisor">Supervisor</option>
+                <option value="admin">Admin</option>
+                <option value="mecanico">Mecanico</option>
+            </select>
+            <button onclick="crearUsuario()">Guardar</button>
+        </div>
+
+        <!-- Buscador -->
+        <input type="text" id="busqueda" placeholder="Buscar usuario" onkeyup="buscarUsuario()">
+
+        <!-- Tabla de usuarios -->
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tablaUsuarios"></tbody>
+        </table>
+    </div>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+          const userName = localStorage.getItem('userName');
+          const welcomeMessage = document.getElementById('welcomeMessage');
+          if (userName && welcomeMessage) {
+              welcomeMessage.textContent = `Bienvenido, ${userName}`;
+          }
+      });
+
+      function mostrarPoliticaPrivacidad() {
+    document.getElementById('privacyModal').style.display = 'block';
+}
+
+function cerrarPoliticaPrivacidad() {
+    document.getElementById('privacyModal').style.display = 'none';
+}
+
+function aceptarPrivacidad() {
+    document.getElementById('privacyNotice').style.display = 'none';
+    // Guardar preferencia en localStorage
+    localStorage.setItem('privacyAccepted', 'true');
+}
+
+// Verificar si ya se aceptó la política de privacidad
+window.addEventListener('load', function() {
+    if (!localStorage.getItem('privacyAccepted')) {
+        document.getElementById('privacyNotice').style.display = 'flex';
+    }
+});
+      </script>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
